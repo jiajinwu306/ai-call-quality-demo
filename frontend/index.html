@@ -1,0 +1,127 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI外呼智能质检辅助工具</title><link rel="stylesheet" href="/styles.css?v=16"><script src="/app.js?v=16" type="module"></script></head>
+<body>
+<aside class="sidebar">
+<a class="brand" href="#analysis"><b class="brand-icon">质</b><span>质检工作台<small>AI 外呼 · 运营工具</small></span></a><p class="nav-label">工作空间</p>
+<nav aria-label="主导航">
+<a href="#analysis" data-page="analysis"><span aria-hidden="true">▤</span>文件分析</a>
+<a href="#rules" data-page="rules"><span aria-hidden="true">☷</span>质检标准管理</a>
+<a href="#prompts" data-page="prompts"><span aria-hidden="true">✎</span>Prompt管理</a>
+<a href="#history" data-page="history"><span aria-hidden="true">◷</span>历史记录</a>
+<a href="#settings" data-page="settings"><span aria-hidden="true">⚙</span>系统设置</a>
+</nav>
+<div class="sidebar-footer"><small>V 0.7</small><p>从每一通对话<br>看见服务的细节。</p></div>
+</aside>
+<div class="workspace">
+<header class="topbar"><span>工作空间 <span class="slash">/</span> <span id="breadcrumb">文件分析</span></span><span>内部质检工具</span></header>
+<main>
+<div class="heading"><div><p class="eyebrow">通话质检工作台</p><h1>AI外呼智能质检辅助工具</h1><p class="subtitle">围绕完整对话，辅助核验客户有效性与意向等级。</p></div><span class="phase">MCP 已接入</span></div>
+<section id="analysis" class="page" aria-labelledby="analysis-title">
+<div class="section-heading"><h2 id="analysis-title">文件分析</h2><span>上传 Excel，解析每一条通话记录</span></div>
+<div class="analysis-layout">
+<div class="panel upload-panel">
+<h3>上传通话记录</h3>
+<div class="upload-zone">
+<input id="upload-file" type="file" accept=".xlsx" hidden>
+<label id="upload-drop" for="upload-file" class="upload-drop" role="button" tabindex="0"><span class="upload-icon" aria-hidden="true">↑</span><strong>选择或拖入 Excel 文件</strong><small>仅支持 .xlsx · 自动识别「对话内容」「意向等级」列</small></label>
+<div id="upload-meta" class="upload-meta" hidden><span id="upload-name"></span><button id="upload-clear" type="button" class="button secondary">移除</button></div>
+<p id="upload-error" class="form-error" role="alert"></p>
+<button id="upload-submit" class="button primary" type="button" disabled>上传并解析</button>
+</div>
+<aside class="panel workflow" aria-label="后续质检流程"><span class="quiet-label">质检流程</span><ol><li><div><h3>导入通话记录</h3><p>从 Excel 中读取客户完整对话</p></div></li><li><div><h3>选择车行标准</h3><p>匹配各车行的独立评判规则与 Prompt</p></div></li><li><div><h3>查看质检结果</h3><p>核验有效性与意向等级</p></div></li></ol><div class="workflow-note">分析结果按 Prompt 版本留痕，<br>可在历史记录中回看。</div></aside>
+</div>
+<div id="results-panel" class="panel results-panel" hidden>
+<div class="results-heading"><h3 id="results-title">解析结果</h3><span id="results-count"></span></div>
+<div class="results-table-wrap"><table class="results-table"><thead><tr><th class="col-index">编号</th><th>对话内容</th></tr></thead><tbody id="results-body"></tbody></table></div>
+</div>
+<div id="analysis-panel" class="panel results-panel" hidden>
+<div class="results-heading"><h3>AI 质检分析</h3><span>按品牌规则与 Prompt 自动评测</span></div>
+<div class="analysis-body">
+<div class="analysis-row"><label for="analysis-brand">质检标准（品牌）</label><select id="analysis-brand"><option value="">请选择品牌</option></select><span id="analysis-prompt-info" class="analysis-prompt-info"></span></div>
+<div class="analysis-actions"><button id="analysis-start" class="button primary" type="button" disabled>开始 AI 分析</button><button id="analysis-export" class="button primary" type="button" hidden>导出 Excel</button><button id="analysis-retry" class="button secondary" type="button" hidden>重新分析失败记录</button><span id="analysis-llm-note" class="analysis-prompt-info"></span></div>
+<p id="analysis-error" class="form-error" role="alert"></p>
+<div id="analysis-progress" hidden><div class="progress-track"><i id="analysis-progress-fill"></i></div><p id="analysis-progress-text" role="status"></p></div>
+<p id="analysis-batch-info" class="analysis-batch-info" hidden></p>
+<p id="analysis-mismatch-summary" class="analysis-mismatch-summary" hidden></p>
+<div id="analysis-filters" class="analysis-filters" hidden>
+<label>状态<select id="filter-status"><option value="">全部</option><option value="success">成功</option><option value="error">失败</option></select></label>
+<label id="filter-validity-wrap" hidden>有效性<select id="filter-validity"><option value="">全部</option><option value="有效">有效</option><option value="无效">无效</option><option value="待定">待定</option></select></label>
+<label>AI意向等级<select id="filter-intent"><option value="">全部</option></select></label>
+</div>
+</div>
+<div id="analysis-results-wrap" class="results-table-wrap" hidden><table class="results-table analysis-results-table"><colgroup id="analysis-results-cols"></colgroup><thead id="analysis-results-head"></thead><tbody id="analysis-results-body"></tbody></table></div>
+</div>
+<div id="asr-panel" class="panel results-panel" hidden>
+<div class="results-heading"><h3>ASR / 对话一致性风险检测</h3><span id="asr-batch-info"></span></div>
+<div id="asr-progress" hidden><div class="progress-track"><i id="asr-progress-fill"></i></div><p id="asr-progress-text" role="status"></p></div>
+<div id="asr-stats" class="asr-stats" hidden></div>
+<div id="asr-filters" class="analysis-filters" hidden>
+<label>风险结果<select id="asr-filter-result"><option value="">全部</option><option value="abnormal">只看异常</option><option value="正常">正常</option><option value="疑似异常-未影响">疑似异常-未影响</option><option value="疑似异常-已纠正">疑似异常-已纠正</option><option value="疑似异常-已影响">疑似异常-已影响</option><option value="无法判断-客户仅单字回应">客户仅单字回应</option></select></label>
+<label>风险类型<select id="asr-filter-type"><option value="">全部</option><option value="CITY">城市</option><option value="MODEL">车型</option><option value="STORE">门店</option><option value="INTENT">意图</option><option value="OTHER_ENTITY">其他</option></select></label>
+<label class="check-field"><input type="checkbox" id="asr-filter-badcase"> 只看Badcase</label>
+<button id="asr-export" class="button secondary" type="button" hidden>导出ASR结果</button>
+</div>
+<p id="asr-error" class="form-error" role="alert"></p>
+<div id="asr-results-wrap" class="results-table-wrap" hidden><table class="results-table analysis-results-table"><thead><tr><th>线索ID</th><th>手机号</th><th>风险结果</th><th>Badcase</th><th>风险类型</th><th>关键实体</th><th>客户表达</th><th>机器人理解</th><th>判断依据</th></tr></thead><tbody id="asr-results-body"></tbody></table></div>
+</div>
+<p class="scope-note">ⓘ　不同车行，分别评判。可在「质检标准管理」维护标准，在「Prompt管理」维护各品牌 Prompt。</p>
+</section>
+<section id="rules" class="page" aria-labelledby="rules-title" hidden>
+<div class="section-heading rules-heading"><div><h2 id="rules-title">质检标准管理</h2><p class="rules-intro">按品牌维护评判依据，让每一套标准各有归属。</p></div><button id="rules-add" class="button primary" type="button">＋ 新增标准</button></div>
+<div class="rules-toolbar"><span id="rules-count"></span><span>品牌独立配置 · 支持持续新增</span></div>
+<p id="rules-notice" class="notice" role="status" aria-live="polite"></p>
+<div id="rules-state" class="panel list-state" hidden><p id="rules-state-text" role="status"></p><button id="rules-retry" type="button" class="button secondary" hidden>重新加载</button></div>
+<div id="rules-empty" class="panel placeholder" hidden><span class="empty-symbol" aria-hidden="true">☷</span><h3>添加第一套质检标准</h3><p>为不同业务品牌分别录入规则，<br>把有效性与意向等级的判断依据整理在一起。</p><button id="rules-empty-add" class="button primary" type="button">新增第一套标准</button></div>
+<div id="rules-list" class="rules-grid"></div>
+<p class="scope-note">规则会保存到本地数据库。请录入实际业务标准；保存后即可用于后续对话分析。</p>
+</section>
+<section id="prompts" class="page" aria-labelledby="prompts-title" hidden>
+<div class="section-heading prompts-heading"><div><h2 id="prompts-title">Prompt 管理</h2><p class="rules-intro">按品牌维护评测 Prompt，支持版本管理与启用/停用。</p></div><button id="prompts-add" class="button primary" type="button">＋ 新增 Prompt</button></div>
+<p id="prompts-notice" class="notice" role="status" aria-live="polite"></p>
+<div id="prompts-state" class="panel list-state" hidden><p id="prompts-state-text" role="status"></p><button id="prompts-retry" type="button" class="button secondary" hidden>重新加载</button></div>
+<div id="prompts-empty" class="panel placeholder" hidden><span class="empty-symbol" aria-hidden="true">✎</span><h3>添加第一套 Prompt</h3><p>为不同品牌分别配置评测 Prompt，<br>支持变量 {{brand}}、{{quality_rule}}、{{conversation}}。</p><button id="prompts-empty-add" class="button primary" type="button">新增第一套 Prompt</button></div>
+<div id="prompts-list" class="panel results-panel" hidden>
+<div class="results-table-wrap"><table class="results-table"><thead><tr><th>品牌</th><th>Prompt 名称</th><th>版本</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead><tbody id="prompts-body"></tbody></table></div>
+</div>
+<p class="scope-note">编辑 Prompt 内容会保存为新版本，原版本自动停用；AI 分析始终使用品牌「使用中」的版本。</p>
+</section>
+<section id="history" class="page" aria-labelledby="history-title" hidden><div class="section-heading"><h2 id="history-title">历史记录</h2><span>回看每次质检</span></div><p id="history-notice" class="notice" role="status" aria-live="polite"></p>
+<div id="history-state" class="panel list-state" hidden><p id="history-state-text" role="status"></p><button id="history-retry" type="button" class="button secondary" hidden>重新加载</button></div>
+<div id="history-empty" class="panel placeholder" hidden><span class="empty-symbol" aria-hidden="true">◷</span><h3>暂无分析记录</h3><p>在「文件分析」中选择品牌并开始 AI 分析后，<br>这里会记录每次分析使用的品牌与 Prompt 版本。</p></div>
+<div id="history-list" class="panel results-panel" hidden><div class="results-table-wrap"><table class="results-table"><thead><tr><th>分析时间</th><th>品牌</th><th>Prompt 版本</th><th>记录数</th><th>成功</th><th>失败</th><th>状态</th></tr></thead><tbody id="history-body"></tbody></table></div></div></section>
+<section id="settings" class="page" aria-labelledby="settings-title" hidden><div class="section-heading"><h2 id="settings-title">系统设置</h2><span>工作台基础信息</span></div><div class="panel settings-panel"><h3>应用信息</h3><dl><div><dt>当前版本</dt><dd>1.0.0-demo</dd></div><div><dt>功能模块</dt><dd>MCP 接入</dd></div><div><dt>对话分析</dt><dd>已开放 · 需配置 LLM API</dd></div></dl><p>LLM API 通过环境变量配置：LLM_API_BASE、LLM_API_KEY、LLM_MODEL，详见项目 README。</p></div></section>
+<footer class="footer"><span>AI 外呼质检 · 工作空间</span><span id="connection" role="status">正在连接服务…</span></footer>
+</main></div><dialog id="rule-dialog" aria-labelledby="editor-title" class="rule-dialog">
+<form id="rule-form">
+<header class="dialog-header"><p class="eyebrow">品牌评判依据</p><h2 id="editor-title">新增质检标准</h2><p>带 * 的项目为必填。请明确写出各类别的定义、判断条件及例外情况。</p></header>
+<fieldset id="editor-fields">
+<div class="form-field"><label for="rule-name">品牌名称 <span aria-hidden="true">*</span></label><input id="rule-name" name="name" required maxlength="100" placeholder="例如：品牌 A、品牌 B" autocomplete="off"><small>最多 100 字；同一品牌保留一套标准，不同车行可使用不同名称。</small></div>
+<div class="form-field"><label for="rule-description">规则描述 <span class="optional">选填</span></label><textarea id="rule-description" name="description" rows="3" maxlength="20000" placeholder="填写适用业务、使用范围或补充说明"></textarea></div>
+<div class="form-field"><label for="rule-validity_rules">有效性判断标准 <span aria-hidden="true">*</span></label><textarea id="rule-validity_rules" name="validity_rules" rows="6" required maxlength="30000" placeholder="录入有效、无效等类别的定义与具体判断条件"></textarea><small>最多 30,000 字，保留分段与换行。</small></div>
+<div class="form-field"><label for="rule-intent_rules">意向等级判断标准 <span aria-hidden="true">*</span></label><textarea id="rule-intent_rules" name="intent_rules" rows="6" required maxlength="30000" placeholder="录入各意向等级的定义、触发条件和边界情况"></textarea><small>最多 30,000 字；等级名称按各品牌实际标准填写。</small></div>
+<div class="form-field"><label for="rule-enable_validity" class="check-field"><input id="rule-enable_validity" type="checkbox"> 结果展示与 Excel 导出中输出「有效性 / 有效性原因」两列</label><small>部分业务可不评判有效性，按需取消勾选；导出列会自动跟随。</small></div>
+</fieldset>
+<p id="editor-error" class="form-error" role="alert"></p>
+<div id="discard-changes" class="discard-notice" hidden><p>有尚未保存的修改，是否放弃？</p><div class="rule-actions"><button id="keep-editing" class="button secondary" type="button">继续编辑</button><button id="discard-confirm" class="button text-danger" type="button">放弃修改</button></div></div>
+<footer class="dialog-footer"><button id="editor-cancel" type="button" class="button secondary">取消</button><button id="editor-save" type="submit" class="button primary">保存标准</button></footer>
+</form></dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title" class="delete-dialog"><h2 id="delete-title">删除质检标准</h2><p>确定删除「<strong id="delete-brand"></strong>」的标准？</p><p class="delete-warning">删除后无法恢复，请确认这套标准已不再需要。</p><p id="delete-error" class="form-error" role="alert"></p><footer class="dialog-footer"><button id="delete-cancel" class="button secondary" type="button">取消</button><button id="delete-confirm" class="button danger" type="button">确认删除</button></footer></dialog>
+<dialog id="prompt-dialog" aria-labelledby="prompt-editor-title" class="rule-dialog">
+<form id="prompt-form">
+<header class="dialog-header"><p class="eyebrow">品牌评测 Prompt</p><h2 id="prompt-editor-title">新增 Prompt</h2><p>可用变量：{{brand}} 品牌名 · {{quality_rule}} 该品牌质检标准 · {{conversation}} 客户通话。要求模型严格返回 JSON。</p></header>
+<fieldset id="prompt-editor-fields">
+<div class="form-field"><label for="prompt-brand">品牌 <span aria-hidden="true">*</span></label><input id="prompt-brand" name="brand" required maxlength="100" placeholder="例如：品牌 A、品牌 B"><small>一个品牌仅保留一套 Prompt（含版本历史）。</small></div>
+<div class="form-field"><label for="prompt-name">Prompt 名称 <span aria-hidden="true">*</span></label><input id="prompt-name" name="name" required maxlength="100" placeholder="例如：品牌 A 质检 Prompt"></div>
+<div class="form-field"><label for="prompt-version">版本 <span aria-hidden="true">*</span></label><input id="prompt-version" name="version" required maxlength="30" placeholder="例如：V1.0"><small id="prompt-version-note">新增时默认 V1.0；编辑内容会保存为新版本。</small></div>
+<div class="form-field"><label for="prompt-system">System 角色 <span aria-hidden="true">*</span></label><textarea id="prompt-system" name="system_prompt" rows="3" required maxlength="20000" placeholder="你是一名{{brand}}汽车销售AI质检专家。"></textarea><small>作为对话的 system 消息发送给模型。</small></div>
+<div class="form-field"><label for="prompt-user">用户模板 <span aria-hidden="true">*</span></label><textarea id="prompt-user" name="user_prompt" rows="12" required maxlength="60000" placeholder="请根据质检标准分析通话，并严格输出 JSON…"></textarea><small>包含 {{quality_rule}} 与 {{conversation}} 变量；输出格式在模板中写明。</small></div>
+</fieldset>
+<p id="prompt-error" class="form-error" role="alert"></p>
+<footer class="dialog-footer"><button id="prompt-cancel" type="button" class="button secondary">取消</button><button id="prompt-save" type="submit" class="button primary">保存</button></footer>
+</form></dialog>
+<dialog id="prompt-view" aria-labelledby="prompt-view-title" class="rule-dialog view-dialog">
+<header class="dialog-header"><p class="eyebrow">Prompt 详情</p><h2 id="prompt-view-title"></h2></header>
+<div id="prompt-view-body" class="view-body"></div>
+<footer class="dialog-footer"><button id="prompt-view-close" type="button" class="button secondary">关闭</button></footer>
+</dialog></body></html>

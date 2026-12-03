@@ -1,0 +1,17 @@
+{
+  "description": "虚构品牌行为配置示例，不对应任何真实客户。",
+  "defaults": {
+    "exclude_no_intent": false,
+    "exclude_marked_phones": false
+  },
+  "brands": {
+    "品牌 A": {
+      "exclude_no_intent": true,
+      "exclude_marked_phones": true
+    },
+    "品牌 B": {
+      "exclude_no_intent": false,
+      "exclude_marked_phones": false
+    }
+  }
+}
